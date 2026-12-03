@@ -36,7 +36,7 @@ const CONFIG = {
   },
 
   // Μουσική: βάλε το αρχείο στον φάκελο (π.χ. 'music.mp3'). Κενό = μόνο οι ήχοι του κλειδιού.
-  music: { src: '', start: 0, volume: 0.7 },
+  music: { src: 'music.mp3', start: 41, volume: 0.7 },   // Wildest Dreams (Duomo) — όπως Anna & Chriss / Cake
 };
 
 // Φράσεις που μένουν ίδιες και στις δύο γλώσσες
@@ -117,7 +117,8 @@ const Sound = {
     if (this.started) return; this.started = true;
     this.ensure();
     if (CONFIG.music.src && this.on) {
-      const a = new Audio(CONFIG.music.src); a.loop = true; a.preload = 'auto'; a.volume = 0;
+      const a = new Audio(CONFIG.music.src); a.loop = false;
+      a.addEventListener('ended', () => { try { a.currentTime = CONFIG.music.start || 0; } catch (e) {} a.play().catch(() => {}); }); a.preload = 'auto'; a.volume = 0;
       this.music = a;
       const go = () => { try { a.currentTime = CONFIG.music.start || 0; } catch (e) {} };
       a.addEventListener('loadedmetadata', go, { once: true });
@@ -466,7 +467,7 @@ function placeCardInEnvelope() {
 }
 function petals() {
   if (RM) return;
-  const n = S.vw < 700 ? 12 : 18;
+  const n = S.vw < 700 ? 7 : 12;
   for (let i = 0; i < n; i++) {
     const p = document.createElement('div'), kind = Math.random(), isFlower = kind < 0.22, s = isFlower ? rnd(24, 38) : rnd(14, 24);
     p.className = 'petal';
@@ -503,13 +504,13 @@ function open() {
   if (Intro.busy) return; Intro.busy = true;
   Intro.idle && Intro.idle.kill();
   gsap.killTweensOf('#hint'); gsap.set('#hint', { opacity: 0, visibility: 'hidden' });
+  $('#intro').classList.add('opening');
   gsap.set('#stage', { opacity: 1 });
   gsap.to('#stage', { y: 0, duration: 0.5 });
   const E = S.eh, vh = S.vh, D = -0.75;
   const tl = Intro.tl = gsap.timeline({ onComplete: handoff });
   const flap = (sel, prop, to, at, dur) => {
-    tl.to(sel, { [prop]: to, duration: dur, ease: 'power2.inOut' }, at)
-      .to(`${sel} .face`, { '--sh': 0.22, duration: dur / 2, yoyo: true, repeat: 1, ease: 'sine.inOut' }, at)
+    tl.to(sel, { [prop]: to, duration: dur, ease: 'power2.inOut', force3D: true }, at)
       .set(sel, { zIndex: 3 }, at + dur / 2);
   };
   // 1. λάμψη στη σφραγίδα
@@ -532,8 +533,10 @@ function open() {
   // 4. η κάρτα ανοίγει σε όλη την οθόνη και γίνεται η πρώτη σελίδα της πρόσκλησης
   tl.add(() => {
     const r = paperRect(), c = $('#icard'), b = c.getBoundingClientRect();
-    gsap.set(c, { clearProps: 'transform', left: b.left, top: b.top, width: b.width, height: b.height });
-    gsap.to(c, { left: r.left, top: r.top, width: r.width, height: r.height, duration: 1.5, ease: 'power3.inOut' });
+    // η κάρτα παίρνει το τελικό μέγεθος αμέσως και ξεκινά «μικρή» με transform → ομαλό zoom χωρίς relayout
+    gsap.set(c, { clearProps: 'transform', left: r.left, top: r.top, width: r.width, height: r.height });
+    gsap.fromTo(c, { x: b.left - r.left, y: b.top - r.top, scaleX: b.width / r.width, scaleY: b.height / r.height, transformOrigin: '0 0', force3D: true },
+      { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 1.5, ease: 'power3.inOut' });
     gsap.to('.icframe', { opacity: 0, duration: 0.9 });
     gsap.to('.ibg, #petals', { opacity: 0, duration: 1.5, ease: 'power1.inOut' });
   }, 6.5 + D)
@@ -550,6 +553,7 @@ function handoff() {
    ΣΚΗΝΕΣ 2–3 — χαρτί, λουλούδια, ανακοίνωση
    ===================================================================== */
 function showMain() {
+  $('#main').style.visibility = '';
   document.body.classList.remove('locked');
   $('#main').removeAttribute('aria-hidden');
   scrollTo(0, 0);
@@ -561,7 +565,7 @@ function prepInvite() {
   gsap.set('#paper', { scaleY: 0.035, opacity: 0, transformOrigin: '50% 50%', willChange: 'transform' });
   gsap.set('#s-invite .fl, #s-invite .announce > *, #s-invite .cue', { opacity: 0 });
   gsap.set('#s-invite .bl', { opacity: 0 });
-  gsap.set('.names', { clipPath: 'inset(-20% 100% -20% 0%)' });
+  gsap.set('.names', { opacity: 0 });
   $$('.frame rect').forEach(r => { r.style.strokeDasharray = 400; r.style.strokeDashoffset = 400; });
   $$('.flourish path').forEach(p => { const l = p.getTotalLength(); p.style.strokeDasharray = l; p.style.strokeDashoffset = l; });
 }
@@ -577,9 +581,12 @@ function playInvite() {
   tl.add(fast(fl[2]), 1.3).add(fast(fl[3]), 1.45).add(fast(fl[0]), 1.7).add(fast(fl[1]), 1.85);
   // κείμενο
   tl.fromTo('.a1', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.6, ease: 'power2.out' }, 3.2)
-    .fromTo('.a2', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 1.6, ease: 'power2.out' }, 4.0)
+    // «Παντρευόμαστε» και τα ονόματα: απαλό fade-in
+    .fromTo('.a2', { opacity: 0 }, { opacity: 1, duration: 2.2, ease: 'sine.inOut' }, 4.0)
+    .fromTo('.names .n1', { opacity: 0, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0px)', duration: 2.4, ease: 'sine.inOut' }, 4.8)
     .set('.names', { opacity: 1 }, 4.8)
-    .to('.names', { clipPath: 'inset(-20% 0% -20% 0%)', duration: 2.8, ease: 'power1.inOut' }, 4.8)
+    .fromTo('.names .amp', { opacity: 0 }, { opacity: 1, duration: 2, ease: 'sine.inOut' }, 5.5)
+    .fromTo('.names .n2', { opacity: 0, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0px)', duration: 2.4, ease: 'sine.inOut' }, 6.0)
     .set('.flourish:not(.ty)', { opacity: 1 }, 6.8)
     .to('.flourish:not(.ty) path', { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut' }, 6.8)
     .fromTo('.a3', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1.4 }, 7.8)
@@ -791,6 +798,7 @@ function init() {
   buildCalendar();
   addDots($('#s-invite .paper'), 7);
   prepInvite(); prepCal(); prepRest();
+  $('#main').style.visibility = 'hidden';
   initIntro();
   window.__pl = Intro;
   observe(); rsvp();
