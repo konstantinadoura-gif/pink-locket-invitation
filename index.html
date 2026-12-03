@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pink Locket — Wedding Invitation</title>
+<meta name="description" content="Unlock Our Story · Πρόσκληση γάμου">
+<meta name="theme-color" content="#f6e6dc">
+<meta property="og:title" content="Unlock Our Story">
+<meta property="og:description" content="Our Fairytale Just Started · Πρόσκληση γάμου">
+<meta property="og:image" content="img/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23f6e6dc' stroke='%23b88a3e' stroke-width='3'/%3E%3Ccircle cx='32' cy='26' r='6' fill='%235a3a14'/%3E%3Cpath d='M29 30h6l2 14h-10z' fill='%235a3a14'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=GFS+Didot&family=Noto+Serif+Display:ital,wght@1,300;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="preload" href="img/closed.webp" as="image">
+<link rel="preload" href="img/envelope.webp" as="image">
+<link rel="preload" href="img/seal.webp" as="image">
+<link rel="preload" href="img/bg-roses.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin></script>
+<script src="pause-on-leave.js"></script>
+</head>
+<body class="locked">
+
+<!-- ====================== INTRO: ο φάκελος (Rose & Lily σε baby pink) ====================== -->
+<section id="intro" aria-label="Wedding invitation envelope">
+  <div class="ibg" aria-hidden="true">
+    <img class="bspray b1" src="img/budleaf.webp" alt="">
+    <img class="bspray b2" src="img/bud.webp" alt="">
+  </div>
+  <div id="petals" aria-hidden="true"></div>
+  <div id="stage">
+    <div class="envp env-shadow"></div>
+    <div class="envp back"></div>
+    <div class="envp glow"></div>
+
+    <div id="icard"><div class="icframe"></div></div>
+
+    <div class="envp whole"></div>
+    <div class="envp flap bottom"><div class="face fr"></div><div class="face bk"></div></div>
+    <div class="envp flap left"><div class="face fr"></div><div class="face bk"></div></div>
+    <div class="envp flap right"><div class="face fr"></div><div class="face bk"></div></div>
+    <div class="envp flap top"><div class="face fr"></div><div class="face bk"></div></div>
+    <div class="envp closed"></div>
+    <div class="envp sealbox">
+      <button id="seal" type="button" aria-label="Open">
+        <span class="seal-shadow"></span>
+        <img src="img/seal.webp" alt="">
+        <span class="shine"></span>
+      </button>
+    </div>
+    <div class="flash"></div>
+  </div>
+  <p id="hint"><span data-t="tap"></span></p>
+</section>
+
+<!-- ====================== ΚΥΡΙΩΣ ΠΡΟΣΚΛΗΣΗ ====================== -->
+<main id="main" aria-hidden="true">
+  <!-- 1. Η πρόσκληση -->
+  <section class="page" id="s-invite">
+    <div class="paper" id="paper">
+      <div class="sun"></div>
+      <svg class="frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="2.2" y="1.6" width="95.6" height="96.8" rx="1" />
+        <rect x="3.4" y="2.4" width="93.2" height="95.2" rx="1" />
+      </svg>
+      <svg class="vines" aria-hidden="true"></svg>
+      <div class="fl" data-f="wisteria" data-pos="tl"></div>
+      <div class="fl" data-f="wisteria" data-pos="tr" data-flip="1"></div>
+      <div class="fl" data-f="roses" data-pos="bl"></div>
+      <div class="fl" data-f="lily" data-pos="br" data-flip="1"></div>
+      <div class="announce">
+        <p class="a1 script" data-q="together"></p>
+        <p class="a2 caps" data-t="marry"></p>
+        <h1 class="names script"><span class="n1"></span><span class="amp">&amp;</span><span class="n2"></span></h1>
+        <svg class="flourish" viewBox="0 0 300 40" aria-hidden="true">
+          <path d="M150 20 C 125 4, 95 34, 70 20 S 25 12, 8 22 M150 20 C 175 4, 205 34, 230 20 S 275 12, 292 22 M150 20 c -6 -6 -6 -12 0 -16 c 6 4 6 10 0 16 z M150 20 c -5 6 -5 10 0 14 c 5 -4 5 -8 0 -14" />
+          <circle cx="8" cy="22" r="1.8" /><circle cx="292" cy="22" r="1.8" />
+        </svg>
+        <p class="a3" data-t="lead"></p>
+      </div>
+      <button class="cue" data-go="s-cal" type="button"><span data-t="scroll"></span><i></i></button>
+    </div>
+  </section>
+
+  <!-- 2. Το ημερολόγιο -->
+  <section class="page" id="s-cal">
+    <div class="cal-wrap">
+      <div class="cal" id="cal">
+        <img class="cal-bg" src="img/cal-bg.webp" alt="" decoding="async">
+        <img class="cal-div top" src="img/cal-divtop.webp" alt="" decoding="async">
+        <img class="cal-div bot" src="img/cal-divbot.webp" alt="" decoding="async">
+        <div class="cal-title"><span class="ct-m"></span> <span class="ct-y"></span></div>
+        <div class="cal-wd"></div>
+        <div class="cal-line"></div>
+        <div class="cal-grid" role="grid" aria-label="June 2028"></div>
+        <svg class="cal-circle" aria-hidden="true"><path class="glow" /><path class="ink" /></svg>
+        <div class="lake">
+          <div class="streak s1"></div><div class="streak s2"></div><div class="streak s3"></div>
+          <div class="pav-glow"></div>
+          <div class="ripples"></div>
+          <div class="swan l"><img class="refl" src="img/swanL.webp" alt=""><img class="body" src="img/swanL.webp" alt=""></div>
+          <div class="swan r"><img class="refl" src="img/swanR.webp" alt=""><img class="body" src="img/swanR.webp" alt=""></div>
+        </div>
+      </div>
+      <p class="cal-cap"><span class="cap-date"></span><span class="cap-time"></span></p>
+    </div>
+    <button class="cue" data-go="s-details" type="button"><span data-t="scroll"></span><i></i></button>
+  </section>
+
+  <!-- 3. Τελετή & δεξίωση -->
+  <section class="page" id="s-details">
+    <div class="arch-bg" data-par="0.06"></div>
+    <div class="details">
+      <div class="venue" id="v-ceremony">
+        <p class="eyebrow caps" data-t="ceremony"></p>
+        <p class="lead-s" data-t="ceremonyLead"></p>
+        <h2 class="v-name"></h2>
+        <p class="v-time"></p>
+        <p class="v-addr"></p>
+        <a class="map" target="_blank" rel="noopener"><span data-t="map"></span></a>
+      </div>
+      <svg class="orn" viewBox="0 0 200 20" aria-hidden="true"><path d="M10 10 H 85 M115 10 H 190 M100 3 l7 7 -7 7 -7 -7 z M88 10 a3 3 0 1 0 0.01 0 M112 10 a3 3 0 1 0 0.01 0" /></svg>
+      <div class="venue" id="v-reception">
+        <p class="eyebrow caps" data-t="reception"></p>
+        <p class="lead-s" data-t="receptionLead"></p>
+        <h2 class="v-name"></h2>
+        <p class="v-time"></p>
+        <p class="v-addr"></p>
+        <a class="map" target="_blank" rel="noopener"><span data-t="map"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. RSVP -->
+  <section class="page" id="s-rsvp">
+    <div class="paper blush">
+      <svg class="frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="3" y="2.2" width="94" height="95.6" rx="1" />
+      </svg>
+      <div class="fl" data-f="wisteria" data-pos="tl3"></div>
+      <div class="fl" data-f="mixed" data-pos="tr3"></div>
+      <div class="fl" data-f="roses" data-pos="br3" data-flip="1"></div>
+      <div class="rsvp-in">
+        <p class="eyebrow caps">R · S · V · P</p>
+        <h2 class="script big" data-t="rsvpTitle"></h2>
+        <p class="rsvp-by"></p>
+        <form id="rsvp" novalidate>
+          <label class="f"><span data-t="fName"></span><input name="name" autocomplete="name" required maxlength="120"></label>
+          <div class="f att" role="radiogroup">
+            <button type="button" class="pill on" data-att="yes"><span data-t="fYes"></span></button>
+            <button type="button" class="pill" data-att="no"><span data-t="fNo"></span></button>
+          </div>
+          <label class="f guests"><span data-t="fGuests"></span>
+            <span class="step"><button type="button" data-g="-1" aria-label="−">−</button><output name="gout">1</output><button type="button" data-g="1" aria-label="+">+</button></span>
+          </label>
+          <label class="f"><span data-t="fMsg"></span><textarea name="message" rows="3" maxlength="1000"></textarea></label>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <p class="err" role="alert"></p>
+          <button class="btn" type="submit"><span data-t="sendBtn"></span></button>
+          <p class="call"></p>
+        </form>
+        <div class="thanks" hidden>
+          <div class="ty-flowers"></div>
+          <svg class="flourish ty" viewBox="0 0 300 40" aria-hidden="true">
+            <path d="M150 20 C 125 4, 95 34, 70 20 S 25 12, 8 22 M150 20 C 175 4, 205 34, 230 20 S 275 12, 292 22" />
+          </svg>
+          <p class="script big" data-t="thanks"></p>
+          <p class="ty-msg"></p>
+          <button class="btn ghost" type="button" id="another"><span data-t="another"></span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Σας περιμένουμε -->
+  <section class="page" id="s-final">
+    <div class="couple"></div>
+    <div class="final-txt">
+      <p class="script wait" data-t="wait"></p>
+      <p class="sign"><span class="n1"></span> &amp; <span class="n2"></span></p>
+    </div>
+    <button class="replay" type="button"><span data-t="replay"></span></button>
+  </section>
+</main>
+
+<div class="ui">
+  <button id="lang" type="button" aria-label="Language">EN</button>
+  <button id="snd" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="16.5" cy="16" r="2.5" /></svg></button>
+</div>
+
+<noscript><p class="nojs">Για να δείτε την πρόσκληση, ενεργοποιήστε τη JavaScript.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
