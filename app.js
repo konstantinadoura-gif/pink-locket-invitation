@@ -404,7 +404,12 @@ function buildVines() {
   ];
   const mirror = d => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${(w - +x).toFixed(1)} ${y}`);
   const paths = [...L, ...L.map(mirror)];
-  svg.innerHTML = paths.map(d => `<path class="vine" d="${d}"/>`).join('') + '<g class="leaves"></g>';
+  // υφή φύλλων: βαθμίδα (σκούρο κάτω / φωτεινό πάνω) + λεπτή γυαλάδα + κεντρικό νεύρο και πλάγια νευράκια
+  const defs = `<defs>
+    <linearGradient id="lfG" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#b9c493"/><stop offset=".48" stop-color="#93a26c"/><stop offset="1" stop-color="#66774a"/></linearGradient>
+    <radialGradient id="lfH" cx=".38" cy=".3" r=".55"><stop offset="0" stop-color="#f4f6dc" stop-opacity=".55"/><stop offset="1" stop-color="#f4f6dc" stop-opacity="0"/></radialGradient>
+  </defs>`;
+  svg.innerHTML = defs + paths.map(d => `<path class="vine" d="${d}"/>`).join('') + '<g class="leaves"></g>';
   const g = $('.leaves', svg);
   $$('.vine', svg).forEach((path, pi) => {
     const len = path.getTotalLength(); path.dataset.len = len;
@@ -414,8 +419,10 @@ function buildVines() {
       const at = (i / (n + 0.6)) * len, pt = path.getPointAtLength(at), pt2 = path.getPointAtLength(Math.min(len, at + 1));
       const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180 / Math.PI + (i % 2 ? -55 : 55) + (i % 3) * 8;
       const s = 0.75 + ((i * 37 + pi * 11) % 10) / 22;
-      const NS = 'http://www.w3.org/2000/svg', wrap = document.createElementNS(NS, 'g'), leaf = document.createElementNS(NS, 'path');
-      leaf.setAttribute('d', 'M0 0 C 4 -4.5, 11 -4.5, 15 0 C 11 4.5, 4 4.5, 0 0 Z');
+      const NS = 'http://www.w3.org/2000/svg', wrap = document.createElementNS(NS, 'g'), leaf = document.createElementNS(NS, 'g');
+      leaf.innerHTML = '<path class="lf" d="M0 0 C 4 -4.8, 11 -5, 15.5 0 C 11 4.4, 4 4.6, 0 0 Z"/>'
+        + '<path class="lfh" d="M0 0 C 4 -4.8, 11 -5, 15.5 0 C 11 4.4, 4 4.6, 0 0 Z"/>'
+        + '<path class="lfv" d="M0.6 0 Q 8 -0.7 14.6 0 M4.5 -0.3 L 6.6 -2.6 M8 -0.5 L 10.2 -2.9 M11 -0.4 L 12.6 -2.2 M5.2 0.1 L 7.2 2.3 M8.8 0 L 10.8 2.4"/>';
       leaf.setAttribute('class', 'leaf'); leaf.dataset.at = (at / len).toFixed(3); leaf.dataset.v = pi;
       wrap.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) rotate(${ang.toFixed(0)}) scale(${s.toFixed(2)})`);
       wrap.appendChild(leaf); g.appendChild(wrap);
@@ -423,6 +430,13 @@ function buildVines() {
   });
 }
 function vinesTl() {
+  // ελαφριά εκδοχή για κινητά: τα κλαδάκια είναι ήδη σχεδιασμένα και απλώς εμφανίζονται (fade σε δικό τους layer),
+  // αντί να «ζωγραφίζονται» — το SVG δεν ξαναζωγραφίζεται σε κάθε frame
+  $$('.vine').forEach(p => (p.style.strokeDashoffset = 0));
+  $$('.leaf').forEach(l => (l.style.opacity = 0.9));
+  return gsap.timeline().fromTo('.vines', { opacity: 0 }, { opacity: 1, duration: 2.2, ease: 'sine.inOut', force3D: true });
+}
+function vinesTlDraw() {
   const tl = gsap.timeline();
   $$('.vine').forEach((p, i) => {
     const d = 2.4, t0 = (i % 4) * 0.15;
@@ -557,7 +571,7 @@ function showMain() {
   document.body.classList.remove('locked');
   $('#main').removeAttribute('aria-hidden');
   scrollTo(0, 0);
-  buildVines();
+  if (!$('.vines .vine')) buildVines();
   playInvite();
 }
 let inviteLoops = [];
@@ -573,7 +587,8 @@ function playInvite() {
   const tl = gsap.timeline({ delay: 0.3 });
   if (RM) { gsap.set('#paper, #s-invite .fl, #s-invite .bl, #s-invite .announce > *, #s-invite .cue', { clearProps: 'all', opacity: 1 }); gsap.set('.names', { clipPath: 'none' }); $$('.flourish path, .frame rect, .vine').forEach(p => (p.style.strokeDashoffset = 0)); return; }
   tl.set('#paper', { opacity: 1, clearProps: 'transform,willChange' }, 0)
-    .to('#s-invite .frame rect', { strokeDashoffset: 0, duration: 2.6, ease: 'power1.inOut', stagger: 0.3 }, 1.3)
+    .set('#s-invite .frame rect', { strokeDashoffset: 0 }, 0)
+    .fromTo('#s-invite .frame', { opacity: 0 }, { opacity: 1, duration: 1.6, ease: 'sine.inOut', force3D: true }, 0.4)
     .add(vinesTl().timeScale(1.8), 1.2);
   // λουλούδια: πρώτα κάτω, μετά η γλυσίνη από πάνω
   const fl = $$('#s-invite .fl');
@@ -583,10 +598,10 @@ function playInvite() {
   tl.fromTo('.a1', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.6, ease: 'power2.out' }, 3.2)
     // «Παντρευόμαστε» και τα ονόματα: απαλό fade-in
     .fromTo('.a2', { opacity: 0 }, { opacity: 1, duration: 2.2, ease: 'sine.inOut' }, 4.0)
-    .fromTo('.names .n1', { opacity: 0, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0px)', duration: 2.4, ease: 'sine.inOut' }, 4.8)
+    .fromTo('.names .n1', { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 4.8)
     .set('.names', { opacity: 1 }, 4.8)
     .fromTo('.names .amp', { opacity: 0 }, { opacity: 1, duration: 2, ease: 'sine.inOut' }, 5.5)
-    .fromTo('.names .n2', { opacity: 0, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0px)', duration: 2.4, ease: 'sine.inOut' }, 6.0)
+    .fromTo('.names .n2', { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 6.0)
     .set('.flourish:not(.ty)', { opacity: 1 }, 6.8)
     .to('.flourish:not(.ty) path', { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut' }, 6.8)
     .fromTo('.a3', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1.4 }, 7.8)
@@ -799,6 +814,7 @@ function init() {
   addDots($('#s-invite .paper'), 7);
   prepInvite(); prepCal(); prepRest();
   $('#main').style.visibility = 'hidden';
+  buildVines(); gsap.set('.vines', { opacity: 0 });
   initIntro();
   window.__pl = Intro;
   observe(); rsvp();
