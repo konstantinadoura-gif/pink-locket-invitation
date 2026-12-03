@@ -819,7 +819,19 @@ function init() {
   window.__pl = Intro;
   observe(); rsvp();
   $$('.cue').forEach(b => b.addEventListener('click', () => $('#' + b.dataset.go).scrollIntoView({ behavior: 'smooth' })));
-  $('.replay').addEventListener('click', () => { scrollTo(0, 0); location.replace(location.pathname); });
+  // «Ξαναδείτε»: ΟΧΙ ομαλή κύλιση ως πάνω (ζωγράφιζε όλη τη σελίδα και κολλούσε) — απαλό σβήσιμο και καθαρή επανεκκίνηση
+  $('.replay').addEventListener('click', () => {
+    if (Sound.music) gsap.to(Sound.music, { volume: 0, duration: 0.35 });
+    const veil = document.createElement('div');
+    veil.style.cssText = 'position:fixed;inset:0;z-index:999;background:#f6e4e2;opacity:0;transition:opacity .35s ease';
+    document.body.appendChild(veil);
+    requestAnimationFrame(() => (veil.style.opacity = 1));
+    setTimeout(() => {
+      document.documentElement.style.scrollBehavior = 'auto';
+      scrollTo(0, 0);
+      location.replace(location.pathname + location.search);
+    }, 380);
+  });
   $('#lang').addEventListener('click', () => {
     CONFIG.lang = CONFIG.lang === 'el' ? 'en' : 'el'; T = TEXTS[CONFIG.lang];
     applyTexts(); if (calDrawn) drawCircle(true);
