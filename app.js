@@ -483,10 +483,10 @@ function petals() {
   if (RM) return;
   const n = S.vw < 700 ? 7 : 12;
   for (let i = 0; i < n; i++) {
-    const p = document.createElement('div'), kind = Math.random(), isFlower = kind < 0.22, s = isFlower ? rnd(24, 38) : rnd(14, 24);
+    const p = document.createElement('div'), kind = Math.random(), isFlower = kind < 0.12, s = isFlower ? rnd(24, 38) : rnd(14, 24);
     p.className = 'petal';
     p.style.cssText = `--x:${rnd(-4, 100)}vw;--s:${s}px;--d:${rnd(16, 28)}s;--dl:${rnd(-28, 0)}s;--r:${rnd(5, 10)}s;--sw:${rnd(-14, 14)}vw;--o:${rnd(.55, .9)}`;
-    p.innerHTML = `<img src="img/${isFlower ? 'rosehead' : kind < 0.6 ? 'petal1' : 'petal2'}.webp" alt="">`;
+    p.innerHTML = `<img src="img/${isFlower ? 'rose' : kind < 0.48 ? 'rpetal1' : kind < 0.74 ? 'rpetal2' : 'rpetal3'}.webp" alt="">`;
     $('#petals').appendChild(p);
   }
 }
@@ -502,7 +502,7 @@ async function initIntro() {
   const go = e => { e && e.preventDefault(); Sound.firstGesture(); open(); };
   $('#seal').addEventListener('click', go);
   $('#stage').addEventListener('click', go);
-  await Promise.race([preload(['img/closed.webp', 'img/envelope.webp', 'img/seal.webp', 'img/lining.webp', 'img/bottomflap.webp', 'img/bg-roses.webp']), new Promise(r => setTimeout(r, 6000))]);
+  await Promise.race([preload(['img/closed.webp', 'img/envelope.webp', 'img/seal.webp', 'img/lining.webp', 'img/bottomflap.webp', 'img/corner-tl.webp', 'img/corner-br.webp']), new Promise(r => setTimeout(r, 6000))]);
   if (Intro.busy) return;
   gsap.to('#stage', { opacity: 1, duration: 1.4, ease: 'power2.out' });
   gsap.to('#hint', { opacity: 1, duration: 1, delay: 1.2 });

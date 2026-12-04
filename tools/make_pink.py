@@ -31,10 +31,7 @@ def pinkify(im):
     return Image.fromarray(res.clip(0, 255).astype(np.uint8), "RGBA")
 
 
-bg = pinkify(Image.open(RL + "parchment.webp")).convert("RGB")
-bg.save(OUT + "bg-roses.webp", quality=80)
-for n in ["bud", "budleaf", "petal1", "petal2", "rosehead"]:
-    pinkify(Image.open(RL + n + ".webp")).save(OUT + n + ".webp", quality=86)
+# (τα λουλούδια του φόντου έρχονται πλέον από tools/make_flowers.py)
 
 # επένδυση: ίδιο μοτίβο με το Rose & Lily (ανάγλυφα κλαδιά), σε baby pink
 lin = np.asarray(Image.open(RL + "lining.webp").convert("RGB")).astype(np.float32)

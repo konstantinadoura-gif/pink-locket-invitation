@@ -40,11 +40,15 @@ img { display: block; max-width: none; }
 /* =================== INTRO: φάκελος (από το Rose & Lily) σε baby pink =================== */
 :root { --ew: 280px; --eh: 420px; --cw: 360px; --fh: 540px; --top: 40px; --shrgb: 120, 60, 72; --pink: #f4c9d2; }
 #intro { position: fixed; inset: 0; z-index: 40; overflow: hidden; user-select: none; -webkit-user-select: none; }
-.ibg { position: absolute; inset: 0; overflow: hidden; background: #f6e4e2 url(img/bg-roses.webp) center / cover no-repeat; }
+.ibg { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(rgba(246, 222, 222, .38), rgba(246, 222, 222, .38)), #f6e8e4 url(img/parchment.webp) center / cover no-repeat; }
 .ibg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255,248,248,.55), rgba(255,248,248,0) 75%); }
 .bspray { position: absolute; z-index: 1; width: min(34vw, 230px); opacity: .92; max-width: none; animation: sway 9s ease-in-out infinite alternate; will-change: transform; }
-.bspray.b1 { right: -7vw; top: -2vh; transform-origin: 50% 40%; --r0: 168deg; }
-.bspray.b2 { left: -5vw; bottom: 4vh; transform-origin: 0 100%; --r0: 18deg; width: min(26vw, 170px); animation-duration: 11s; }
+/* ροζ λουλούδια γύρω από τον φάκελο (από τα στοιχεία της πελάτισσας) */
+.fcor { position: absolute; z-index: 1; max-width: none; pointer-events: none; animation: sway 10s ease-in-out infinite alternate; will-change: transform; }
+.fcor.tl { left: -5vw; top: -2vh; width: min(72vw, 420px); transform-origin: 0 0; --r0: 0deg; }
+.fcor.br { right: -6vw; bottom: -2vh; width: min(80vw, 470px); transform-origin: 100% 100%; --r0: 0deg; animation-duration: 12s; animation-delay: -4s; }
+.bspray.b1 { right: 3vw; top: 7vh; width: min(26vw, 160px); transform-origin: 30% 0; --r0: 0deg; }
+.bspray.b2 { left: 2vw; bottom: 3vh; width: min(27vw, 165px); transform-origin: 50% 100%; --r0: -6deg; animation-duration: 11s; }
 @keyframes sway { from { transform: rotate(var(--r0, 0deg)); } to { transform: rotate(calc(var(--r0, 0deg) + 4deg)) translateY(-6px); } }
 #petals { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 .petal { position: absolute; top: 0; left: var(--x); width: var(--s); height: var(--s); animation: fall var(--d) linear var(--dl) infinite; opacity: 0; will-change: transform, opacity; }
@@ -98,7 +102,7 @@ img { display: block; max-width: none; }
   font-family: var(--caps); font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #8a5a63; pointer-events: none; }
 #hint span { display: inline-block; padding: 7px 16px; border-radius: 999px; background: rgba(255,246,246,.8); box-shadow: 0 2px 10px rgba(var(--shrgb),.1); animation: breathe 2.6s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
-#intro.opening .bspray, #intro.opening .petal, #intro.opening .petal img, #intro.opening #hint span { animation-play-state: paused; }
+#intro.opening .bspray, #intro.opening .fcor, #intro.opening .petal, #intro.opening .petal img, #intro.opening #hint span { animation-play-state: paused; }
 /* η κάρτα μέσα στον φάκελο = το χαρτί της πρόσκλησης (ίδια υφή, γίνεται η πρώτη σελίδα) */
 #icard { position: absolute; z-index: 4; left: calc(50% - var(--cw) / 2); top: var(--top); width: var(--cw); height: var(--fh);
   background: url(img/parchment.webp) center / cover; border-radius: 3px; will-change: transform;
