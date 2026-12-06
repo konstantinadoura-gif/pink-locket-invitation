@@ -109,19 +109,25 @@ const mapUrl = v => v.map || `https://www.google.com/maps/search/?api=1&query=${
 const Sound = {
   on: true, ctx: null, music: null, started: false,
   ensure() {
+    // με μουσική ΔΕΝ ανοίγουμε WebAudio για τα μικρά εφέ: η δημιουργία του πάγωνε τη σελίδα ~0.5s στο άνοιγμα
+    if (CONFIG.music.src) return null;
     if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
     if (this.ctx.state === 'suspended') this.ctx.resume();
     return this.ctx;
   },
+  // η μουσική ετοιμάζεται από πριν (όσο ο καλεσμένος βλέπει τον φάκελο) → στο πάτημα μόνο play(), χωρίς κόλλημα
+  prepare() {
+    if (this.music || !CONFIG.music.src) return;
+    const a = new Audio(CONFIG.music.src); a.loop = false; a.preload = 'auto'; a.volume = 0;
+    a.addEventListener('ended', () => { try { a.currentTime = CONFIG.music.start || 0; } catch (e) {} a.play().catch(() => {}); });
+    const go = () => { try { a.currentTime = CONFIG.music.start || 0; } catch (e) {} };
+    if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once: true });
+    this.music = a;
+  },
   firstGesture() {
     if (this.started) return; this.started = true;
-    this.ensure();
     if (CONFIG.music.src && this.on) {
-      const a = new Audio(CONFIG.music.src); a.loop = false;
-      a.addEventListener('ended', () => { try { a.currentTime = CONFIG.music.start || 0; } catch (e) {} a.play().catch(() => {}); }); a.preload = 'auto'; a.volume = 0;
-      this.music = a;
-      const go = () => { try { a.currentTime = CONFIG.music.start || 0; } catch (e) {} };
-      a.addEventListener('loadedmetadata', go, { once: true });
+      this.prepare(); const a = this.music;
       a.play().then(() => gsap.to(a, { volume: CONFIG.music.volume, duration: 3 })).catch(() => {});
     }
   },
@@ -511,7 +517,16 @@ async function initIntro() {
   gsap.to('#hint', { opacity: 1, duration: 1, delay: 1.2 });
   gsap.fromTo('.shine', { backgroundPosition: '160% 0' }, { backgroundPosition: '-60% 0', duration: 1.6, delay: 1.8, ease: 'power1.inOut' });
   setTimeout(() => { if (!Intro.busy) petals(); }, 1500);      // τα πέταλα αρχίζουν να πέφτουν αφού φανεί ο φάκελος
-  Intro.idle = gsap.to('#stage', { y: -6, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+  $('#stage').classList.add('bob');
+  // όσο ο καλεσμένος κοιτά τον φάκελο: ετοιμάζονται ήσυχα η μουσική και η πρώτη σελίδα της πρόσκλησης (κάτω από τον φάκελο)
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 50));
+  setTimeout(() => idle(() => { if (!Intro.busy) Sound.prepare(); }), 1200);
+  setTimeout(() => idle(() => {
+    if (Intro.busy || Intro.inviteTl) return;
+    $('#main').style.visibility = '';
+    if (!$('.vines .vine')) buildVines();
+    Intro.inviteTl = buildInvite();
+  }), 2600);
 }
 // το ορθογώνιο του χαρτιού της 1ης σελίδας (εκεί «προσγειώνεται» η κάρτα του φακέλου)
 function paperRect() {
@@ -520,11 +535,11 @@ function paperRect() {
 }
 function open() {
   if (Intro.busy) return; Intro.busy = true;
-  Intro.idle && Intro.idle.kill();
   gsap.killTweensOf('#hint'); gsap.set('#hint', { opacity: 0, visibility: 'hidden' });
-  $('#intro').classList.add('opening');
-  gsap.set('#stage', { opacity: 1 });
-  gsap.to('#stage', { y: 0, duration: 0.5 });
+  const st = $('#stage'), y0 = new DOMMatrix(getComputedStyle(st).transform).m42 || 0;
+  st.classList.remove('bob');
+  gsap.set(st, { opacity: 1, y: y0 });
+  gsap.to(st, { y: 0, duration: 0.5 });
   const E = S.eh, vh = S.vh, D = -0.75;
   const tl = Intro.tl = gsap.timeline({ onComplete: handoff });
   const flap = (sel, prop, to, at, dur) => {
@@ -533,7 +548,8 @@ function open() {
   };
   // 1. λάμψη στη σφραγίδα
   tl.fromTo('.flash', { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' }, 0)
-    .add(() => Sound.chime(), 0.05)
+    .add(() => Sound.chime(), 0.35)
+    .add(() => $('#intro').classList.add('opening'), 0.75)        // παύση των λουλουδιών/πετάλων — μετά τη λάμψη, όχι πάνω στο πάτημα
     .set(['.closed', '#seal'], { opacity: 0 }, 0.42)
     .to('.flash', { opacity: 0, scale: 1.35, duration: 1.2, ease: 'power2.inOut' }, 0.5)
     .to('.glow', { opacity: 1, duration: 1.4 }, 0.5);
@@ -588,7 +604,11 @@ function prepInvite() {
   $$('.flourish path').forEach(p => { const l = p.getTotalLength(); p.style.strokeDasharray = l; p.style.strokeDashoffset = l; });
 }
 function playInvite() {
-  const tl = gsap.timeline({ delay: 0.3 });
+  const tl = Intro.inviteTl || buildInvite();
+  if (tl) tl.play();
+}
+function buildInvite() {
+  const tl = gsap.timeline({ delay: 0.3, paused: true });
   if (RM) { gsap.set('#paper, #s-invite .fl, #s-invite .bl, #s-invite .announce > *, #s-invite .cue', { clearProps: 'all', opacity: 1 }); gsap.set('.names', { clipPath: 'none' }); $$('.flourish path, .frame rect, .vine').forEach(p => (p.style.strokeDashoffset = 0)); return; }
   tl.set('#paper', { opacity: 1, clearProps: 'transform,willChange' }, 0)
     .set('#s-invite .frame rect', { strokeDashoffset: 0 }, 0)
@@ -611,6 +631,7 @@ function playInvite() {
     .fromTo('.a3', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1.4 }, 7.8)
     .fromTo('#s-invite .cue', { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 1 }, 9.0)
     .add(() => { inviteLoops = swayLoops($('#s-invite')); inviteLoops.forEach(l => l.play()); sectionLoops['s-invite'] = inviteLoops; });
+  return tl;
 }
 
 /* =====================================================================
