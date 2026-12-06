@@ -502,7 +502,7 @@ async function initIntro() {
   const go = e => { e && e.preventDefault(); Sound.firstGesture(); open(); };
   $('#seal').addEventListener('click', go);
   $('#stage').addEventListener('click', go);
-  await Promise.race([preload(['img/closed.webp', 'img/envelope.webp', 'img/seal.webp', 'img/lining.webp', 'img/bottomflap.webp', 'img/corner-tl.webp', 'img/corner-br.webp']), new Promise(r => setTimeout(r, 6000))]);
+  await Promise.race([preload(['img/closed.webp', 'img/envelope.webp', 'img/seal.webp', 'img/lining.webp', 'img/bottomflap.webp', 'img/bg-flowers.webp', 'img/corner-tl.webp', 'img/corner-br.webp']), new Promise(r => setTimeout(r, 6000))]);
   if (Intro.busy) return;
   gsap.to('#stage', { opacity: 1, duration: 1.4, ease: 'power2.out' });
   gsap.to('#hint', { opacity: 1, duration: 1, delay: 1.2 });

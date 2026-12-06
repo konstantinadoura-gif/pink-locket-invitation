@@ -40,7 +40,7 @@ img { display: block; max-width: none; }
 /* =================== INTRO: φάκελος (από το Rose & Lily) σε baby pink =================== */
 :root { --ew: 280px; --eh: 420px; --cw: 360px; --fh: 540px; --top: 40px; --shrgb: 120, 60, 72; --pink: #f4c9d2; }
 #intro { position: fixed; inset: 0; z-index: 40; overflow: hidden; user-select: none; -webkit-user-select: none; }
-.ibg { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(rgba(246, 222, 222, .38), rgba(246, 222, 222, .38)), #f6e8e4 url(img/parchment.webp) center / cover no-repeat; }
+.ibg { position: absolute; inset: 0; overflow: hidden; background: #f6e4e2 url(img/bg-flowers.webp) center / cover no-repeat; }
 .ibg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255,248,248,.55), rgba(255,248,248,0) 75%); }
 .bspray { position: absolute; z-index: 1; width: min(34vw, 230px); opacity: .92; max-width: none; animation: sway 9s ease-in-out infinite alternate; will-change: transform; }
 /* ροζ λουλούδια γύρω από τον φάκελο (από τα στοιχεία της πελάτισσας) */
