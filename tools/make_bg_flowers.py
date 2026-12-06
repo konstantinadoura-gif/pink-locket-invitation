@@ -30,7 +30,6 @@ put("corner-tl", 560, 15, 1590, rot=180, op=1, blur=0)             # κάτω α
 put("rose", 210, 905, 820, rot=25, op=1, blur=0)                  # δεξιά πλευρά
 put("stembud", 210, 895, 1130, rot=18, op=1, blur=0, flip=True)
 put("rose", 190, 105, 760, rot=-30, op=1, blur=0)                  # αριστερή πλευρά
-put("droop", 200, 120, 520, rot=-10, op=1, blur=0)
 put("rose", 140, 120, 1040, rot=10, op=1, blur=0)
 for x, y, r, n in [(150, 600, 40, "rpetal1"), (880, 560, 200, "rpetal2"), (120, 1260, 120, "rpetal3"),
                    (900, 1330, 300, "rpetal1"), (620, 1450, 80, "rpetal2"), (380, 260, 160, "rpetal3")]:

@@ -496,17 +496,21 @@ function preload(srcs) {
   })));
 }
 async function initIntro() {
-  sizes(); placeCardInEnvelope(); petals();
+  sizes(); placeCardInEnvelope();
   gsap.set(['#stage', '#hint'], { opacity: 0 });
   addEventListener('resize', () => { if (!Intro.busy) { sizes(); placeCardInEnvelope(); } });
   const go = e => { e && e.preventDefault(); Sound.firstGesture(); open(); };
   $('#seal').addEventListener('click', go);
   $('#stage').addEventListener('click', go);
   await Promise.race([preload(['img/closed.webp', 'img/envelope.webp', 'img/seal.webp', 'img/lining.webp', 'img/bottomflap.webp', 'img/bg-flowers.webp', 'img/corner-tl.webp', 'img/corner-br.webp']), new Promise(r => setTimeout(r, 6000))]);
+  // πρώτα να είναι έτοιμα γραμματοσειρές + 2 καρέ ζωγραφισμένα, μετά ξεκινά η κίνηση (όχι κόλλημα στην αρχή)
+  if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
+  await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise(r => setTimeout(r, 400))]);
   if (Intro.busy) return;
   gsap.to('#stage', { opacity: 1, duration: 1.4, ease: 'power2.out' });
   gsap.to('#hint', { opacity: 1, duration: 1, delay: 1.2 });
-  gsap.fromTo('.shine', { backgroundPosition: '160% 0' }, { backgroundPosition: '-60% 0', duration: 1.6, delay: 1, ease: 'power1.inOut' });
+  gsap.fromTo('.shine', { backgroundPosition: '160% 0' }, { backgroundPosition: '-60% 0', duration: 1.6, delay: 1.8, ease: 'power1.inOut' });
+  setTimeout(() => { if (!Intro.busy) petals(); }, 1500);      // τα πέταλα αρχίζουν να πέφτουν αφού φανεί ο φάκελος
   Intro.idle = gsap.to('#stage', { y: -6, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
 }
 // το ορθογώνιο του χαρτιού της 1ης σελίδας (εκεί «προσγειώνεται» η κάρτα του φακέλου)
@@ -839,10 +843,12 @@ function init() {
   $('#snd').addEventListener('click', () => { const on = Sound.toggle(); $('#snd').setAttribute('aria-pressed', on); $('#snd').classList.toggle('off', !on); });
   addEventListener('resize', () => { if (calDrawn) circlePath(); if (Intro.done && $('.vines path')) { const o = $$('.vine').map(p => p.style.strokeDashoffset); buildVines(); $$('.vine').forEach(p => (p.style.strokeDashoffset = 0)); $$('.leaf').forEach(l => (l.style.opacity = 0.9)); } });
   // προφόρτωση των εικόνων των επόμενων σκηνών όσο ο επισκέπτης βλέπει την κλειδαριά
-  setTimeout(() => {
+  // προφόρτωση της πρόσκλησης ΑΦΟΥ φανεί ο φάκελος και όταν ο browser είναι ελεύθερος (όχι πάνω στο fade-in)
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 50));
+  setTimeout(() => idle(() => {
     $$('#s-invite img, #s-cal img').forEach(i => { if (i.decode) i.decode().catch(() => {}); });
     ['arch', 'couple'].forEach(n => { const i = new Image(); i.src = `img/${n}.webp`; });
-  }, 900);
+  }), 3200);
 }
 init();
 
