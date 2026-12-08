@@ -630,7 +630,8 @@ function buildInvite() {
     .to('.flourish:not(.ty) path', { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut' }, 6.8)
     .fromTo('.a3', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1.4 }, 7.8)
     .fromTo('#s-invite .cue', { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 1 }, 9.0)
-    .add(() => { inviteLoops = swayLoops($('#s-invite')); inviteLoops.forEach(l => l.play()); sectionLoops['s-invite'] = inviteLoops; });
+    .add(() => { inviteLoops = swayLoops($('#s-invite')); inviteLoops.forEach(l => l.play()); sectionLoops['s-invite'] = inviteLoops; })
+    .add(() => AutoScroll.start(), 11.2);
   return tl;
 }
 
@@ -772,6 +773,54 @@ function observe() {
   }), { threshold: [0, 0.3] });
   $$('.page').forEach(p => io.observe(p));
 }
+
+/* ---------------- αυτόματο κύλισμα ----------------
+   Μετά την ανακοίνωση γλιστρά απαλά σελίδα-σελίδα: ημερολόγιο (περιμένει να ζωγραφιστεί),
+   λεπτομέρειες, και σταματά για πάντα στο RSVP. Αν ο καλεσμένος αγγίξει/κυλήσει, παύει
+   και συνεχίζει μετά από λίγο· αν αρχίσει να γράφει στη φόρμα, σταματά οριστικά. */
+const AutoScroll = (() => {
+  let on = false, done = false, raf = 0, idle = 0, leg = 0, from = 0, t0 = 0, dur = 0, waitUntil = 0;
+  const top = id => { const el = $('#' + id); return el ? el.getBoundingClientRect().top + scrollY : 0; };
+  const maxY = () => document.documentElement.scrollHeight - innerHeight;
+  // [σελίδα, παύση εκεί σε ms (null = τέλος)]
+  const plan = [['s-cal', 9500], ['s-details', 5500], ['s-rsvp', null]];
+  const target = i => Math.min(maxY(), top(plan[i][0]));
+  const go = y => window.scrollTo({ top: y, behavior: 'instant' });
+  const ease = p => 0.5 - Math.cos(Math.PI * p) / 2;
+  function beginLeg(now) {
+    while (leg < plan.length - 1 && scrollY >= target(leg) - 2) leg++;
+    from = scrollY; t0 = now;
+    dur = Math.max(1600, Math.min(4200, Math.abs(target(leg) - from) / Math.max(160, innerHeight * 0.32) * 1000));
+  }
+  function step(now) {
+    if (!on) return;
+    if (now < waitUntil) { raf = requestAnimationFrame(step); return; }
+    if (!dur) beginLeg(now);
+    const end = target(leg), p = Math.min(1, (now - t0) / dur);
+    go(from + (end - from) * ease(p));
+    if (p >= 1) {
+      const pause = plan[leg][1];
+      if (pause == null) { on = false; done = true; return; }
+      leg++; dur = 0; waitUntil = now + pause;
+    }
+    raf = requestAnimationFrame(step);
+  }
+  function start() {
+    if (done || RM || !Intro.done) return;
+    if (scrollY >= target(plan.length - 1) - 2) { done = true; return; }
+    leg = 0; dur = 0; waitUntil = 0; on = true;
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
+  }
+  function hold() {   // ο καλεσμένος πήρε τον έλεγχο
+    if (done || (!on && !idle)) return;
+    on = false; cancelAnimationFrame(raf); clearTimeout(idle);
+    idle = setTimeout(() => { idle = 0; start(); }, 4000);
+  }
+  ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(ev => addEventListener(ev, hold, { passive: true }));
+  document.addEventListener('focusin', e => { if (e.target.matches('input,textarea,select')) { on = false; done = true; clearTimeout(idle); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hold(); });
+  return { start, hold };
+})();
 
 /* ---------------- RSVP → Google Sheet ---------------- */
 function rsvp() {
