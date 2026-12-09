@@ -619,17 +619,18 @@ function buildInvite() {
   const fast = f => bloomTl(f).timeScale(1.8);
   tl.add(fast(fl[2]), 1.3).add(fast(fl[3]), 1.45).add(fast(fl[0]), 1.7).add(fast(fl[1]), 1.85);
   // κείμενο
-  tl.fromTo('.a1', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.6, ease: 'power2.out' }, 3.2)
+  // (ξεκινά νωρίς για να μη μένει άδεια η σελίδα)
+  tl.fromTo('.a1', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.4, ease: 'power2.out' }, 0.9)
     // «Παντρευόμαστε» και τα ονόματα: απαλό fade-in
-    .fromTo('.a2', { opacity: 0 }, { opacity: 1, duration: 2.2, ease: 'sine.inOut' }, 4.0)
-    .fromTo('.names .n1', { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 4.8)
-    .set('.names', { opacity: 1 }, 4.8)
-    .fromTo('.names .amp', { opacity: 0 }, { opacity: 1, duration: 2, ease: 'sine.inOut' }, 5.5)
-    .fromTo('.names .n2', { opacity: 0 }, { opacity: 1, duration: 2.4, ease: 'sine.inOut' }, 6.0)
-    .set('.flourish:not(.ty)', { opacity: 1 }, 6.8)
-    .to('.flourish:not(.ty) path', { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut' }, 6.8)
-    .fromTo('.a3', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1.4 }, 7.8)
-    .fromTo('#s-invite .cue', { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 1 }, 9.0)
+    .fromTo('.a2', { opacity: 0 }, { opacity: 1, duration: 1.8, ease: 'sine.inOut' }, 1.5)
+    .fromTo('.names .n1', { opacity: 0 }, { opacity: 1, duration: 2, ease: 'sine.inOut' }, 2.1)
+    .set('.names', { opacity: 1 }, 2.1)
+    .fromTo('.names .amp', { opacity: 0 }, { opacity: 1, duration: 1.6, ease: 'sine.inOut' }, 2.7)
+    .fromTo('.names .n2', { opacity: 0 }, { opacity: 1, duration: 2, ease: 'sine.inOut' }, 3.1)
+    .set('.flourish:not(.ty)', { opacity: 1 }, 3.9)
+    .to('.flourish:not(.ty) path', { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut' }, 3.9)
+    .fromTo('.a3', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1.3 }, 4.7)
+    .fromTo('#s-invite .cue', { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 1 }, 5.7)
     .add(() => { inviteLoops = swayLoops($('#s-invite')); inviteLoops.forEach(l => l.play()); sectionLoops['s-invite'] = inviteLoops; });
   return tl;
 }
