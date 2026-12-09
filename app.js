@@ -660,13 +660,14 @@ function circlePath() {
   const cr = cal.getBoundingClientRect(), r = cell.getBoundingClientRect();
   const W = cal.clientWidth, sc = W / cr.width;   // διορθώνει για scale της «κάμερας»
   const cx = (r.left + r.width / 2 - cr.left) * sc, cy = (r.top + r.height / 2 - cr.top) * sc;
-  const rx = W * 0.052, ry = W * 0.04;
+  // στρογγυλός κύκλος «με το χέρι»: ξεκινά πάνω αριστερά και κλείνει περνώντας λίγο πάνω από την αρχή
+  const rx = W * 0.05, ry = W * 0.047;
   const pts = [];
-  const a0 = -0.75, span = Math.PI * 2 + 0.55;
-  for (let i = 0; i <= 40; i++) {
-    const t = i / 40, a = a0 + span * t;
-    const wob = 1 + 0.045 * Math.sin(a * 3 + 0.7) + 0.02 * Math.sin(a * 5 + 2) + 0.07 * t;
-    pts.push([cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob - t * W * 0.004]);
+  const a0 = -2.25, span = Math.PI * 2 + 0.6;
+  for (let i = 0; i <= 44; i++) {
+    const t = i / 44, a = a0 + span * t;
+    const wob = 1 + 0.03 * Math.sin(a * 2 + 0.9) + 0.015 * Math.sin(a * 5 + 2) + 0.06 * t;
+    pts.push([cx + Math.cos(a) * rx * wob - t * W * 0.003, cy + Math.sin(a) * ry * wob - t * W * 0.003]);
   }
   let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
   for (let i = 0; i < pts.length - 1; i++) {   // Catmull-Rom → Bézier
@@ -675,8 +676,8 @@ function circlePath() {
   }
   const svg = $('.cal-circle'); svg.setAttribute('viewBox', `0 0 ${W} ${cal.clientHeight}`);
   $$('path', svg).forEach(p => p.setAttribute('d', d));
-  $('.ink', svg).style.strokeWidth = (W * 0.0055).toFixed(2);
-  $('.glow', svg).style.strokeWidth = (W * 0.016).toFixed(2);
+  $('.ink', svg).style.strokeWidth = (W * 0.0042).toFixed(2);
+  $('.glow', svg).style.strokeWidth = (W * 0.0042).toFixed(2);
   return $('.ink', svg).getTotalLength();
 }
 let calPlayed = false, calDrawn = false;
