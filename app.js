@@ -36,7 +36,7 @@ const CONFIG = {
   },
 
   // Μουσική: βάλε το αρχείο στον φάκελο (π.χ. 'music.mp3'). Κενό = μόνο οι ήχοι του κλειδιού.
-  music: { src: 'music.mp3', start: 41, volume: 0.7 },   // Wildest Dreams (Duomo) — όπως Anna & Chriss / Cake
+  music: { src: 'love-story.mp3', start: 23, volume: 0.7 },   // Indila — Love Story (piano cover), από 0:23
 };
 
 // Φράσεις που μένουν ίδιες και στις δύο γλώσσες
